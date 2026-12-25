@@ -26,10 +26,15 @@ test('home links to the five tools and each address survives a reload', async ({
   await expect(page.getByRole('main').getByRole('link')).toHaveCount(5);
   for (const [id, name] of TOOLS) {
     await page.goto('./#/');
-    await page.getByRole('main').getByRole('link', { name, exact: true }).click();
+    await page
+      .getByRole('main')
+      .getByRole('link', { name, exact: true })
+      .click();
     await expect(page).toHaveURL(new RegExp(`#/${id}$`));
     await page.reload();
-    await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name, exact: true })
+    ).toBeVisible();
   }
 });
 
@@ -113,7 +118,11 @@ test('renames, downloads and hands the result to another tool', async ({
 test('asks before losing a result that was not downloaded', async ({
   page,
 }) => {
-  await openInTool(page, 'watermark', pdfFile('a.pdf', await fixtures.plain(1)));
+  await openInTool(
+    page,
+    'watermark',
+    pdfFile('a.pdf', await fixtures.plain(1))
+  );
   await finish(page);
   await page.getByRole('button', { name: '下載' }).waitFor();
   const dialogs: string[] = [];
@@ -135,7 +144,11 @@ test('asks before losing a result that was not downloaded', async ({
 });
 
 test('asks before a reload loses unsaved work', async ({ page }) => {
-  await openInTool(page, 'watermark', pdfFile('a.pdf', await fixtures.plain(1)));
+  await openInTool(
+    page,
+    'watermark',
+    pdfFile('a.pdf', await fixtures.plain(1))
+  );
   await finish(page);
   await page.getByRole('button', { name: '下載' }).waitFor();
   const asked = page.waitForEvent('dialog');
@@ -147,7 +160,11 @@ test('asks before a reload loses unsaved work', async ({ page }) => {
 });
 
 test('keeps few canvases alive for a 200 page document', async ({ page }) => {
-  await openInTool(page, 'watermark', pdfFile('a.pdf', await fixtures.plain(200)));
+  await openInTool(
+    page,
+    'watermark',
+    pdfFile('a.pdf', await fixtures.plain(200))
+  );
   await expect(page.getByTestId('page')).toHaveCount(200);
   await expect(page.locator('canvas').first()).toBeVisible();
   await page.getByRole('button', { name: '第 150 頁' }).click();
@@ -159,7 +176,11 @@ test('keeps few canvases alive for a 200 page document', async ({ page }) => {
 
 test('fits a phone screen', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 720 });
-  await openInTool(page, 'watermark', pdfFile('a.pdf', await fixtures.plain(6)));
+  await openInTool(
+    page,
+    'watermark',
+    pdfFile('a.pdf', await fixtures.plain(6))
+  );
   await page.getByTestId('page').first().waitFor();
   const layout = await page.evaluate(() => {
     const box = (id: string) =>
@@ -180,4 +201,58 @@ test('fits a phone screen', async ({ page }) => {
     optionsAtBottom: true,
     finishVisible: true,
   });
+});
+
+test('still asks after an undownloaded result went to another tool', async ({
+  page,
+}) => {
+  await openInTool(
+    page,
+    'watermark',
+    pdfFile('a.pdf', await fixtures.plain(1))
+  );
+  await finish(page);
+  await page
+    .getByTestId('continue')
+    .getByRole('button', { name: '簽名' })
+    .click();
+  await page.getByTestId('page').first().waitFor();
+  const dialogs: string[] = [];
+  page.on('dialog', (dialog) => {
+    dialogs.push(dialog.type());
+    void dialog.dismiss();
+  });
+  await page.getByRole('link', { name: '首頁' }).click();
+  await expect.poll(() => dialogs).toEqual(['confirm']);
+  await expect(page).toHaveURL(/#\/sign$/);
+});
+
+test('a job left behind does not show up in another tool', async ({ page }) => {
+  await page.route(/split\/splitPdf\.ts$/, (route) =>
+    route.fulfill({
+      contentType: 'text/javascript',
+      body: `export const splitPdf = (bytes) =>
+        new Promise((done) => { window.release = () => done([bytes]); });`,
+    })
+  );
+  page.on('dialog', (dialog) => void dialog.accept());
+  await openInTool(page, 'split', pdfFile('a.pdf', await fixtures.plain(2)));
+  await page.getByLabel('範圍 1').fill('1');
+  await page.getByRole('button', { name: '完成' }).click();
+  await page.waitForFunction(() => 'release' in window);
+  await page.getByRole('link', { name: '首頁' }).click();
+  await page
+    .getByRole('main')
+    .getByRole('link', { name: '馬賽克', exact: true })
+    .click();
+  await page
+    .getByTestId('file-input')
+    .setInputFiles(pdfFile('b.pdf', await fixtures.plain(3)));
+  await expect(page.getByTestId('page')).toHaveCount(3);
+  await page.evaluate(() =>
+    (window as unknown as { release(): void }).release()
+  );
+  await page.waitForTimeout(500);
+  await expect(page.getByTestId('page')).toHaveCount(3);
+  await expect(page.getByRole('button', { name: '下載' })).toHaveCount(0);
 });

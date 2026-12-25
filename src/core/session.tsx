@@ -92,7 +92,21 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     answer(value: boolean): void;
   } | null>(null);
   const dirty = useRef(false);
+  // An undownloaded result that another tool is now working on.
+  const carried = useRef(false);
   const routeRef = useRef(route);
+  // Counts the tools opened so far. Work started in an earlier one is stale.
+  const [visit, setVisit] = useState(0);
+  const visitRef = useRef(0);
+  const questionRef = useRef<((value: boolean) => void) | null>(null);
+
+  const enter = useCallback((next: Route) => {
+    questionRef.current?.(false);
+    visitRef.current += 1;
+    setVisit(visitRef.current);
+    routeRef.current = next;
+    setRoute(next);
+  }, []);
 
   const setDirty = useCallback((value: boolean) => {
     dirty.current = value;
@@ -102,19 +116,20 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     const onHashChange = () => {
       const next = readRoute();
       if (next === routeRef.current) return;
-      if (dirty.current && !window.confirm('尚未下載，確定離開？')) {
+      const unsaved = dirty.current || carried.current;
+      if (unsaved && !window.confirm('尚未下載，確定離開？')) {
         window.history.replaceState(null, '', `#/${routeRef.current}`);
         return;
       }
       dirty.current = false;
+      carried.current = false;
       setFiles([]);
       setResult(null);
       setError(null);
-      routeRef.current = next;
-      setRoute(next);
+      enter(next);
     };
     const onBeforeUnload = (event: BeforeUnloadEvent) => {
-      if (dirty.current) event.preventDefault();
+      if (dirty.current || carried.current) event.preventDefault();
     };
     window.addEventListener('hashchange', onHashChange);
     window.addEventListener('beforeunload', onBeforeUnload);
@@ -122,11 +137,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       window.removeEventListener('hashchange', onHashChange);
       window.removeEventListener('beforeunload', onBeforeUnload);
     };
-  }, []);
+  }, [enter]);
 
   const openFiles = useCallback(async (picked: File[], append = false) => {
     if (!picked.length) return;
-    const openedFor = routeRef.current;
+    const openedFor = visitRef.current;
     setOpening(true);
     setError(null);
     try {
@@ -135,10 +150,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         const bytes = new Uint8Array(await file.arrayBuffer());
         opened.push(await toPdfFile(file.name, bytes));
       }
-      if (routeRef.current !== openedFor) return;
+      if (visitRef.current !== openedFor) return;
       setFiles((current) => (append ? [...current, ...opened] : opened));
       setResult(null);
     } catch (cause) {
+      if (visitRef.current !== openedFor) return;
       setError(
         OPEN_ERRORS[cause instanceof PdfOpenError ? cause.code : 'corrupt']
       );
@@ -147,35 +163,46 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const finish = useCallback((value: ToolResult) => {
-    dirty.current = true;
-    setResult(value);
-  }, []);
+  const finish = useCallback(
+    (value: ToolResult) => {
+      if (visitRef.current !== visit) return;
+      dirty.current = true;
+      carried.current = false;
+      setResult(value);
+    },
+    [visit]
+  );
 
   const continueWith = useCallback(
     async (tool: ToolId, name: string) => {
       if (!result) return;
-      setFiles([await toPdfFile(name, result.bytes)]);
+      const file = await toPdfFile(name, result.bytes);
+      if (visitRef.current !== visit) return;
+      carried.current = dirty.current;
+      setFiles([file]);
       setResult(null);
-      routeRef.current = tool;
-      setRoute(tool);
+      enter(tool);
       window.location.hash = `#/${tool}`;
     },
-    [result]
+    [result, visit, enter]
   );
 
   const confirm = useCallback(
     (message: string) =>
       new Promise<boolean>((resolve) => {
-        setQuestion({
-          message,
-          answer: (value) => {
-            setQuestion(null);
-            resolve(value);
-          },
-        });
+        if (visitRef.current !== visit) {
+          resolve(false);
+          return;
+        }
+        const answer = (value: boolean) => {
+          questionRef.current = null;
+          setQuestion(null);
+          resolve(value);
+        };
+        questionRef.current = answer;
+        setQuestion({ message, answer });
       }),
-    []
+    [visit]
   );
 
   const value = useMemo<Session>(
