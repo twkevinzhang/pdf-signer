@@ -12,7 +12,7 @@ import {
 } from 'pdf-lib';
 import { pruneCff } from './cff';
 import { collectFontUse, isComposite, type FontUse } from './contentUsage';
-import { normalizeText } from './detect';
+import { normalizeText } from '../../core/normalizeText';
 import { streamText } from './rebuild';
 import { pruneTrueType } from './trueType';
 

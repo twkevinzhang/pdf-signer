@@ -2,7 +2,7 @@ import type {
   NormalizedPdfRectangle,
   PdfRectangle,
 } from '../../domain/value-objects/PdfGeometryMapper';
-import { normalizeText } from './detect';
+import { normalizeText } from '../../core/normalizeText';
 import type { PageChar } from './pageText';
 
 const isVisible = (char: string) => Boolean(char.trim());

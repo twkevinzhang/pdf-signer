@@ -11,6 +11,7 @@ import { toolName } from './ui/tools';
 
 const PAGES: Partial<Record<ToolId, ComponentType>> = {
   sign: lazy(() => import('./tools/sign/SignTool')),
+  redact: lazy(() => import('./tools/redact/RedactTool')),
 };
 
 function CurrentScreen() {
@@ -32,7 +33,11 @@ function CurrentScreen() {
   const Tool = PAGES[route];
   return (
     <Suspense fallback={null}>
-      {Tool ? <Tool key={route} /> : <PlaceholderTool key={route} tool={route} />}
+      {Tool ? (
+        <Tool key={route} />
+      ) : (
+        <PlaceholderTool key={route} tool={route} />
+      )}
     </Suspense>
   );
 }

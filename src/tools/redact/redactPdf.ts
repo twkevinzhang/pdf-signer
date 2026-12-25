@@ -11,7 +11,7 @@ import {
 import { flattenChecked, rasterizePage } from '../../engine/flatten';
 import { getEngine, type Regions } from '../../engine/pdfium';
 import { BLOCK_PT } from './brush';
-import { normalizeText } from './detect';
+import { normalizeText } from '../../core/normalizeText';
 import { drawMosaic, paintMosaic } from './mosaic';
 import { getPageChars, type PageChar } from './pageText';
 import { pruneFonts } from './pruneFonts';
@@ -31,6 +31,13 @@ export interface RedactOptions {
   onProgress?(done: number, total: number): void;
   /** Asked before pages become pictures. False returns to the marks. */
   confirmRaster(pages: number[]): Promise<boolean>;
+}
+
+export interface RedactResult {
+  bytes: Uint8Array;
+  rasterPages: number[];
+  /** What the marks covered, one text per page with a break at every gap. */
+  removedTexts: string[];
 }
 
 export class RedactVerifyError extends Error {
@@ -171,7 +178,7 @@ function grow(
 }
 
 /** Forms and comments become page content first, or they would escape. */
-function needsFlattening(doc: PDFDocument): boolean {
+export function needsFlattening(doc: PDFDocument): boolean {
   const ignored = ['Link', 'Popup'].map((key) => PDFName.of(key));
   return (
     Boolean(doc.catalog.getAcroForm()) ||
@@ -198,7 +205,7 @@ export async function redactPdf(
   bytes: Uint8Array,
   marks: Mark[],
   { signal, onProgress, confirmRaster }: RedactOptions
-): Promise<{ bytes: Uint8Array; rasterPages: number[] } | null> {
+): Promise<RedactResult | null> {
   const closers: (() => void)[] = [];
   const open = async (data: Uint8Array) => {
     const doc = await openPdfjs(data);
@@ -276,11 +283,15 @@ export async function redactPdf(
     });
 
     const erased = new Set<string>();
-    const erase = (chars: Iterable<PageChar>) => {
-      for (const { char } of chars)
+    const removedTexts: string[] = [];
+    const erase = (chars: PageChar[], marked = new Set(chars)) => {
+      removedTexts.push(
+        chars.map((char) => (marked.has(char) ? char.char : '\n')).join('')
+      );
+      for (const { char } of marked)
         for (const one of normalizeText(char).trim()) erased.add(one);
     };
-    for (const { marked } of plans.values()) erase(marked);
+    for (const { chars, marked } of plans.values()) erase(chars, marked);
     for (let page = 1; page <= pageCount; page += 1)
       if (isWhole(page)) erase(await getPageChars(await source.getPage(page)));
     const copyable = clean
@@ -387,7 +398,7 @@ export async function redactPdf(
     const finalBytes = await output.save({ updateFieldAppearances: false });
     await verifyResult(finalBytes, geometry, plans, signal);
     step();
-    return { bytes: finalBytes, rasterPages };
+    return { bytes: finalBytes, rasterPages, removedTexts };
   } finally {
     closers.forEach((close) => close());
   }

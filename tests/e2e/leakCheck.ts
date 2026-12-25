@@ -10,7 +10,7 @@ import {
   PDFString,
   type PDFObject,
 } from 'pdf-lib';
-import { normalizeText } from '../../src/tools/redact/detect';
+import { normalizeText } from '../../src/core/normalizeText';
 
 const compact = (text: string) => normalizeText(text).replace(/\s/g, '');
 
