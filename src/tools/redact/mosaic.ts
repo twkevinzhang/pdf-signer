@@ -29,9 +29,10 @@ function* blocks(rect: PdfRectangle, size: number): Generator<Block> {
 const number = (value: number) => String(Number(value.toFixed(3)));
 
 export function drawMosaic(page: PDFPage, rect: PdfRectangle): void {
-  const operators = [PDFOperator.of(PDFOperatorNames.PushGraphicsState)];
+  page.pushOperators(PDFOperator.of(PDFOperatorNames.PushGraphicsState));
+  // One block at a time: a full page has too many for a single call.
   for (const { x, y, width, height, gray } of blocks(rect, BLOCK_PT))
-    operators.push(
+    page.pushOperators(
       PDFOperator.of(PDFOperatorNames.NonStrokingColorGray, [number(gray)]),
       PDFOperator.of(
         PDFOperatorNames.AppendRectangle,
@@ -39,8 +40,7 @@ export function drawMosaic(page: PDFPage, rect: PdfRectangle): void {
       ),
       PDFOperator.of(PDFOperatorNames.FillNonZero)
     );
-  operators.push(PDFOperator.of(PDFOperatorNames.PopGraphicsState));
-  page.pushOperators(...operators);
+  page.pushOperators(PDFOperator.of(PDFOperatorNames.PopGraphicsState));
 }
 
 /** The same mosaic on a canvas, for previews and pages kept as pictures. */

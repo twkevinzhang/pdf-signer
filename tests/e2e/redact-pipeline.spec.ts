@@ -302,3 +302,25 @@ for (const kind of [
     expect(await findLeaks(original, report.bytes, [secret])).toEqual([]);
     expect(report.asked).toEqual([[1]]);
   });
+
+for (const [name, size] of [
+  ['A4', [595, 842]],
+  ['A0', [2384, 3370]],
+] as [string, [number, number]][])
+  test(`covers a whole ${name} page and a frame as large`, async ({
+    page,
+    serve,
+  }) => {
+    const doc = await PDFDocument.create();
+    doc.addPage(size).drawText('SECRET99', { x: 60, y: 60 });
+    doc.addPage(size).drawText('SECRET99', { x: 60, y: 60 });
+    const original = await doc.save();
+    await serve({ 'a.pdf': original });
+    const report = await redact(page, {
+      file: 'a.pdf',
+      wholePages: [1],
+      boxes: [{ page: 2, rect: { x: 0, y: 0, width: 1, height: 1 } }],
+    });
+    expect(report.rasterPages).toEqual([]);
+    expect(await findLeaks(original, report.bytes, ['SECRET99'])).toEqual([]);
+  });
