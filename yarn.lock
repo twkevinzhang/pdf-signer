@@ -227,6 +227,108 @@
   dependencies:
     tslib "^2.0.0"
 
+"@embedpdf/core-fonts@3.10.0":
+  version "3.10.0"
+  resolved "https://registry.yarnpkg.com/@embedpdf/core-fonts/-/core-fonts-3.10.0.tgz#1ae93ae27fcaefc4a452d00d4c991ec84cb41d1b"
+  integrity sha512-9Oqp6h8uDmvZkaEc1O+Zde0LLrSOViVkzmD81XlbpYgj36oacD/vHcrsGaaRA8OU9sC9jQXm83CsiIe7cVmbUA==
+  dependencies:
+    "@embedpdf/engine-core" "3.10.0"
+
+"@embedpdf/default-fallback-fonts@1.0.1":
+  version "1.0.1"
+  resolved "https://registry.yarnpkg.com/@embedpdf/default-fallback-fonts/-/default-fallback-fonts-1.0.1.tgz#bd6ca0db9c72106dc1ab1757d55db59ffc96d872"
+  integrity sha512-Z9qeQ2mfjyhjmhLG4+LtTa/78LepJf8uVsE3d2vs741HKOi4/Ki8jyTEcRM/gPdPeCz98d9dXV6428C81A718Q==
+
+"@embedpdf/engine-core@3.10.0":
+  version "3.10.0"
+  resolved "https://registry.yarnpkg.com/@embedpdf/engine-core/-/engine-core-3.10.0.tgz#96d5829afde9651b93da959e04b86236a0e0299a"
+  integrity sha512-zB6WE7zBVtvtTn9NirkUUff9YbbbT1LV1wvFFhBq2gh7dvDIKuU10zowU7lt5jdQyZFUp9VfBkYibG7aCmUcdQ==
+  dependencies:
+    zod "^4.6.6"
+
+"@embedpdf/engine-runtime-darwin-arm64@3.10.0":
+  version "3.10.0"
+  resolved "https://registry.yarnpkg.com/@embedpdf/engine-runtime-darwin-arm64/-/engine-runtime-darwin-arm64-3.10.0.tgz#ce664af59a0266a6746642b2884fd652134da04d"
+  integrity sha512-XBm+IJBOkO8vW6bkAolSDWHmfIIA8rDh3GAKbCJyNhnTQ3YGAec8J/5uFj4W3DYXCvWzObrew50XvEuH7i+AAQ==
+
+"@embedpdf/engine-runtime-darwin-x64@3.10.0":
+  version "3.10.0"
+  resolved "https://registry.yarnpkg.com/@embedpdf/engine-runtime-darwin-x64/-/engine-runtime-darwin-x64-3.10.0.tgz#e75f1b60a97655bb2d4291ddb659ebdccae95890"
+  integrity sha512-IzQeZz0ZyonbkwApaLLkHj2EJ8KICvDN3m98BwF7csuhGZWQg8489Ut8Cw8vJaQ2yk07ImxImwFQyYPQu23tBA==
+
+"@embedpdf/engine-runtime-linux-arm64@3.10.0":
+  version "3.10.0"
+  resolved "https://registry.yarnpkg.com/@embedpdf/engine-runtime-linux-arm64/-/engine-runtime-linux-arm64-3.10.0.tgz#1a5c51e37fd4fc53acf24ca823ba2281be4440fe"
+  integrity sha512-+yw3k0Be3lLL/LnyhUDDdSAUUvyNSWEIT8+CLrBM+g6gKU/rVSZuy3sqvpeSsfjwVRYRGt3C7S+SaTEw8ovDlw==
+
+"@embedpdf/engine-runtime-linux-x64@3.10.0":
+  version "3.10.0"
+  resolved "https://registry.yarnpkg.com/@embedpdf/engine-runtime-linux-x64/-/engine-runtime-linux-x64-3.10.0.tgz#ddf2446f7a18b7e1e595672e924e560ecde8209e"
+  integrity sha512-4EN/QDzO2jCvaXxqkvE0LW8YMmAZ0Tvt0iBQOb/x89BmpraDUwHt67n9yZVITHfJ7VQTp3TWVsAP8v7DeUxe0g==
+
+"@embedpdf/engine-runtime-linuxmusl-arm64@3.10.0":
+  version "3.10.0"
+  resolved "https://registry.yarnpkg.com/@embedpdf/engine-runtime-linuxmusl-arm64/-/engine-runtime-linuxmusl-arm64-3.10.0.tgz#fd0aa8e71b9dac484cebb60ee6cc1d5f5a025461"
+  integrity sha512-MrkB0yvs/k5khwG3z/IEy1OE8a94xRT712VuvJUTeXg2yq1xPp5JTj4V99DOhQfLktJUG0xqAjBoOAeK+Eh75Q==
+
+"@embedpdf/engine-runtime-linuxmusl-x64@3.10.0":
+  version "3.10.0"
+  resolved "https://registry.yarnpkg.com/@embedpdf/engine-runtime-linuxmusl-x64/-/engine-runtime-linuxmusl-x64-3.10.0.tgz#78996ddbfd07ae65f052f6e0758cc762325aae1f"
+  integrity sha512-ojbZgqBfJhCGQANT9tBvJTpN5RccFwiZwlJY+Uas8nkdibuJhEQWlEoLKFi/MhWQSAlp6NYws3e0XuDL48vYZA==
+
+"@embedpdf/engine-runtime-wasm32@3.10.0":
+  version "3.10.0"
+  resolved "https://registry.yarnpkg.com/@embedpdf/engine-runtime-wasm32/-/engine-runtime-wasm32-3.10.0.tgz#8074074d66bfbffc8559b0426c6b66e3fac66077"
+  integrity sha512-4Ep3rJKU2Vsb+UoVwgxKIAUF/6KRWBY5vaxQB/Xfc5pPC+h4LEK80hICk0G0sZ8jjOJxgZ9elLz+VgoYur3pOQ==
+
+"@embedpdf/engine-runtime-win32-arm64@3.10.0":
+  version "3.10.0"
+  resolved "https://registry.yarnpkg.com/@embedpdf/engine-runtime-win32-arm64/-/engine-runtime-win32-arm64-3.10.0.tgz#2dcef5db449bbd082367e90371dec34fab3263a9"
+  integrity sha512-c1hLEu6Dtbps9EiK4dDL33qnNy2MvKJxN7eyHwTwZCPx5mPs9sPAyzPfmWo3Y0+lj1KvJYNHRpPaH1F8ZXdmkQ==
+
+"@embedpdf/engine-runtime-win32-x64@3.10.0":
+  version "3.10.0"
+  resolved "https://registry.yarnpkg.com/@embedpdf/engine-runtime-win32-x64/-/engine-runtime-win32-x64-3.10.0.tgz#244f6b83e2e4f973171c76c51fbc7c4c0f93db8e"
+  integrity sha512-CvVv1//6J0VZqrouxIe6WFpKeuETSJZxO9Bm/MAii3nRAYtqUrxZsGoDWeT2aTXneqeiQ5TYzSBj1kQJ6aZpYQ==
+
+"@embedpdf/engine-runtime@3.10.0":
+  version "3.10.0"
+  resolved "https://registry.yarnpkg.com/@embedpdf/engine-runtime/-/engine-runtime-3.10.0.tgz#90f2ba23ceb762365b86f51fd4ff2c433b67a85c"
+  integrity sha512-MvgV67+K2CELtIYxqqLN9ZXRH/aCIYJSJPyeLEPzqpl1g/UkyzKmAO3L56032yh5LB65RgSzZ/O0pQWyeYaFMw==
+  dependencies:
+    detect-libc "^2.1.2"
+  optionalDependencies:
+    "@embedpdf/engine-runtime-darwin-arm64" "3.10.0"
+    "@embedpdf/engine-runtime-darwin-x64" "3.10.0"
+    "@embedpdf/engine-runtime-linux-arm64" "3.10.0"
+    "@embedpdf/engine-runtime-linux-x64" "3.10.0"
+    "@embedpdf/engine-runtime-linuxmusl-arm64" "3.10.0"
+    "@embedpdf/engine-runtime-linuxmusl-x64" "3.10.0"
+    "@embedpdf/engine-runtime-wasm32" "3.10.0"
+    "@embedpdf/engine-runtime-win32-arm64" "3.10.0"
+    "@embedpdf/engine-runtime-win32-x64" "3.10.0"
+
+"@embedpdf/engine-services@3.10.0":
+  version "3.10.0"
+  resolved "https://registry.yarnpkg.com/@embedpdf/engine-services/-/engine-services-3.10.0.tgz#9b4f5ed8526ed30e1f9590fb769cc82f7bd26a1c"
+  integrity sha512-VRcD4+tLc4KVHSsdzVAV3haNZfnigPtsD8fsgJ056MVr+BdK5XlV3JIJApC/WVzgORjcqi4SOWEY2o8Mtrk1fA==
+  dependencies:
+    "@embedpdf/core-fonts" "3.10.0"
+    "@embedpdf/engine-core" "3.10.0"
+    "@embedpdf/engine-runtime" "3.10.0"
+
+"@embedpdf/engine@3.10.0":
+  version "3.10.0"
+  resolved "https://registry.yarnpkg.com/@embedpdf/engine/-/engine-3.10.0.tgz#2ae84a3d126c403cc1db6bf058c5ae5eb6c7215f"
+  integrity sha512-xfHVysBZpWM8VnXfs6tsZE1hr++lXrmz0bEQfKkEn5kT+ZCfbEKadGgqKo0mueDMouOKnfYyKQJBQisTipiDjw==
+  dependencies:
+    "@embedpdf/core-fonts" "3.10.0"
+    "@embedpdf/default-fallback-fonts" "1.0.1"
+    "@embedpdf/engine-core" "3.10.0"
+    "@embedpdf/engine-runtime" "3.10.0"
+    "@embedpdf/engine-runtime-wasm32" "3.10.0"
+    "@embedpdf/engine-services" "3.10.0"
+
 "@emotion/is-prop-valid@1.2.2":
   version "1.2.2"
   resolved "https://registry.yarnpkg.com/@emotion/is-prop-valid/-/is-prop-valid-1.2.2.tgz#d4175076679c6a26faa92b03bb786f9e52612337"
@@ -557,6 +659,21 @@
     "@eslint/core" "^0.17.0"
     levn "^0.4.1"
 
+"@fontsource/caveat@5.3.1":
+  version "5.3.1"
+  resolved "https://registry.yarnpkg.com/@fontsource/caveat/-/caveat-5.3.1.tgz#6f9d51150fe63fdb3c7806cee5cf2fd9d12c99f6"
+  integrity sha512-iLWolDy4/kxYfQBOOfiTDNqTCKuGon5sU29GDXPyYJbR3FZABOpjQf+FTnEFhv7yCIY6klQZ1ex6oBi3umnSsQ==
+
+"@fontsource/dancing-script@5.3.1":
+  version "5.3.1"
+  resolved "https://registry.yarnpkg.com/@fontsource/dancing-script/-/dancing-script-5.3.1.tgz#38181f9b2d837ddcfc251c4f86a9175d150d818f"
+  integrity sha512-BwWzi5Q+zNZkjrGdO0Ttwjnp5VgM6O3tSyeiyZzZFhTmXI2l2CLC3cpqYwBnstcCYezylbgK6dJPbwur6NkW2Q==
+
+"@fontsource/great-vibes@5.3.1":
+  version "5.3.1"
+  resolved "https://registry.yarnpkg.com/@fontsource/great-vibes/-/great-vibes-5.3.1.tgz#4afafb04cc68f9628cbc630800aa5db4cc3a1133"
+  integrity sha512-5EebbH7ArbGPjQUjbrJso1LmLyVC/ONpDKc3+C3GT3mfgfWfMu94KbuoyEcnbRCx2ti/LkksmSCHnri3ZhE27A==
+
 "@humanfs/core@^0.19.1":
   version "0.19.1"
   resolved "https://registry.yarnpkg.com/@humanfs/core/-/core-0.19.1.tgz#17c55ca7d426733fe3c561906b8173c336b40a77"
@@ -711,6 +828,13 @@
   integrity sha512-dQK2FUMQtowVP00mtIksrlZhdFXQZPC+taih1q4CvPZ5vqdxR/LKBaFg0oAfzd1GlHZXXSPdQfzQnt+ViGvEIQ==
   dependencies:
     pako "^1.0.10"
+
+"@playwright/test@1.66.1":
+  version "1.66.1"
+  resolved "https://registry.yarnpkg.com/@playwright/test/-/test-1.66.1.tgz#c82bbc7d2e377c35086a4bf6ef65b9d76048e6b2"
+  integrity sha512-JDVkFvGJAOGyod8pCw6ts/Xz/IWaL0zo9VFLMRwZhrHocq2jEohmLJo1urZBTISHj2OGodaJX9y+O5Jpi85TgA==
+  dependencies:
+    playwright "1.66.1"
 
 "@popperjs/core@^2.11.8":
   version "2.11.8"
@@ -1635,7 +1759,7 @@ dequal@^2.0.3:
   resolved "https://registry.yarnpkg.com/dequal/-/dequal-2.0.3.tgz#2644214f1997d39ed0ee0ece72335490a7ac67be"
   integrity sha512-0je+qPKHEMohvfRTCEo3CrPG6cAzAYgmzKyxRiYSSDkS6eGJdyVJm7WaYA5ECaAD9wLB2T4EEeymA5aFVcYXCA==
 
-detect-libc@^2.0.0:
+detect-libc@^2.0.0, detect-libc@^2.1.2:
   version "2.1.2"
   resolved "https://registry.yarnpkg.com/detect-libc/-/detect-libc-2.1.2.tgz#689c5dcdc1900ef5583a4cb9f6d7b473742074ad"
   integrity sha512-Btj2BOOO83o3WyH59e8MgXsxEQVcarkUOpEYrubB0urwnN10yQ364rsiByU11nZlqWYZm05i/of7io4mzihBtQ==
@@ -1902,6 +2026,11 @@ fdir@^6.5.0:
   version "6.5.0"
   resolved "https://registry.yarnpkg.com/fdir/-/fdir-6.5.0.tgz#ed2ab967a331ade62f18d077dae192684d50d350"
   integrity sha512-tIbYtZbucOs0BRGqPJkshJUYdL+SDH7dVM8gjy+ERp3WAUjLEFJE+02kanyHtwjWOnwrKYBiwAmM0p4kLJAnXg==
+
+fflate@0.8.4:
+  version "0.8.4"
+  resolved "https://registry.yarnpkg.com/fflate/-/fflate-0.8.4.tgz#a30a20ba2cadec377d4a029cb9e530e9af10c880"
+  integrity sha512-31zLjOeUJqsPvFbeH42HtJbWsD1yuoqmx8qkBr34rC7FbWbN8R8wdFydoXLcT2zM+LjOdXZxUQ6e7lcub5vuoQ==
 
 file-entry-cache@^8.0.0:
   version "8.0.0"
@@ -2579,6 +2708,18 @@ pkg-dir@^4.1.0:
   integrity sha512-HRDzbaKjC+AOWVXxAU/x54COGeIv9eb+6CkDSQoNTt4XyWoIJvuPsXizxu/Fr23EiekbtZwmh1IcIG/l/a10GQ==
   dependencies:
     find-up "^4.0.0"
+
+playwright-core@1.66.1:
+  version "1.66.1"
+  resolved "https://registry.yarnpkg.com/playwright-core/-/playwright-core-1.66.1.tgz#4517860d083771a4db40385c87cdf79653671a97"
+  integrity sha512-lP5efAl+gYWinAxY57w9Nmrx84KG5xTxwNkMp+wygEFVXHLLjSIoVqRqW0DgJlLcTdr4qOKjyiyMb3tLHxJBAg==
+
+playwright@1.66.1:
+  version "1.66.1"
+  resolved "https://registry.yarnpkg.com/playwright/-/playwright-1.66.1.tgz#600bf92f7a15438315f75430575968a6005de125"
+  integrity sha512-dc9JMi1mUPTn0lNKkxLZQBFbFV3pU2xJjjCKx6mNi20ipII36WjWGsf+Yh/J7HrL5dxl4QtR3G892K/FLabMPw==
+  dependencies:
+    playwright-core "1.66.1"
 
 postcss-value-parser@^4.0.2:
   version "4.2.0"
@@ -3352,3 +3493,8 @@ yocto-queue@^0.1.0:
   version "4.2.1"
   resolved "https://registry.yarnpkg.com/zod/-/zod-4.2.1.tgz#07f0388c7edbfd5f5a2466181cb4adf5b5dbd57b"
   integrity sha512-0wZ1IRqGGhMP76gLqz8EyfBXKk0J2qo2+H3fi4mcUP/KtTocoX08nmIAHl1Z2kJIZbZee8KOpBCSNPRgauucjw==
+
+zod@^4.6.6:
+  version "4.6.7"
+  resolved "https://registry.yarnpkg.com/zod/-/zod-4.6.7.tgz#e806cf64a7f4e37635ce9f2f52c04c3766f75e5b"
+  integrity sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==
