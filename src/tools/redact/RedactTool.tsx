@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { redactedName } from '../../core/fileName';
+import { pageNames } from '../../core/prepareForCopy';
 import { useSession } from '../../core/session';
 import { Alert, Button, Field, Input, Row } from '../../styles/DesignSystem';
 import { HistoryButtons } from '../../ui/HistoryButtons';
@@ -42,8 +43,6 @@ const MODES: [MarkMode, string, ReactNode][] = [
   ['box', '框選', <SquareDashed key="box" size={18} aria-hidden />],
   ['select', '選取', <MousePointer2 key="select" size={18} aria-hidden />],
 ];
-
-const pageNames = (pages: number[]) => `第 ${pages.join('、')} 頁`;
 
 export default function RedactTool() {
   const { files, finish, setDirty, confirm } = useSession();

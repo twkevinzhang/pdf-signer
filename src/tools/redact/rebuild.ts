@@ -163,27 +163,6 @@ function cleanObject(
   return target;
 }
 
-/** Whether a page shows or hides parts through optional layers. */
-export function usesLayers(page: PDFPage): boolean {
-  const { context } = page.doc;
-  const seen = new Set<PDFObject>();
-  const visit = (value: PDFObject | undefined): boolean => {
-    const object = value && context.lookup(value);
-    if (!object || seen.has(object)) return false;
-    seen.add(object);
-    if (object instanceof PDFArray) return object.asArray().some(visit);
-    const dict = object instanceof PDFStream ? object.dict : object;
-    if (!(dict instanceof PDFDict)) return false;
-    const type = dict.get(name('Type'));
-    if (type === name('OCG') || type === name('OCMD') || dict.has(name('OC')))
-      return true;
-    return dict
-      .entries()
-      .some(([key, item]) => key !== name('Parent') && visit(item));
-  };
-  return visit(page.node.Resources());
-}
-
 /**
  * Whether the page paints through a mask holding text or pictures. Erasing
  * works on the page's content, so such a mask would survive it.

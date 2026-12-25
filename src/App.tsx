@@ -5,13 +5,14 @@ import { GlobalStyle, Screen } from './styles/DesignSystem';
 import { DropZone } from './ui/DropZone';
 import { Header } from './ui/Header';
 import { Home } from './ui/Home';
-import { PlaceholderTool } from './ui/PlaceholderTool';
 import { ResultScreen } from './ui/ResultScreen';
 import { toolName } from './ui/tools';
 
-const PAGES: Partial<Record<ToolId, ComponentType>> = {
+const PAGES: Record<ToolId, ComponentType> = {
   sign: lazy(() => import('./tools/sign/SignTool')),
   watermark: lazy(() => import('./tools/watermark/WatermarkTool')),
+  merge: lazy(() => import('./tools/merge/MergeTool')),
+  split: lazy(() => import('./tools/split/SplitTool')),
   redact: lazy(() => import('./tools/redact/RedactTool')),
 };
 
@@ -34,11 +35,7 @@ function CurrentScreen() {
   const Tool = PAGES[route];
   return (
     <Suspense fallback={null}>
-      {Tool ? (
-        <Tool key={route} />
-      ) : (
-        <PlaceholderTool key={route} tool={route} />
-      )}
+      <Tool key={route} />
     </Suspense>
   );
 }

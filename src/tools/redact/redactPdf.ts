@@ -1,6 +1,7 @@
 import { PDFDocument, PDFDict, PDFName, type PDFRef } from 'pdf-lib';
 import { differs } from '../../core/compareCanvas';
 import { visibleGeometry } from '../../core/pageGeometry';
+import { usesLayers } from '../../core/pageLayers';
 import { openPdfjs, renderPage } from '../../core/pdfjs';
 import {
   PdfGeometryMapper,
@@ -15,7 +16,7 @@ import { normalizeText } from '../../core/normalizeText';
 import { drawMosaic, paintMosaic } from './mosaic';
 import { getPageChars, type PageChar } from './pageText';
 import { pruneFonts } from './pruneFonts';
-import { stripPage, usesContentMask, usesLayers } from './rebuild';
+import { stripPage, usesContentMask } from './rebuild';
 import { hasTextIn, isFlat, textMatches } from './verify';
 
 export interface Mark {
