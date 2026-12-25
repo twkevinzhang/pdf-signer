@@ -227,7 +227,7 @@ test('still asks after an undownloaded result went to another tool', async ({
   await expect(page).toHaveURL(/#\/sign$/);
 });
 
-test('a job left behind does not show up in another tool', async ({ page }) => {
+test('@source a job left behind does not show up in another tool', async ({ page }) => {
   await page.route(/split\/splitPdf\.ts$/, (route) =>
     route.fulfill({
       contentType: 'text/javascript',

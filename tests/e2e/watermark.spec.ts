@@ -67,7 +67,7 @@ async function apply(
   );
 }
 
-test('touches only the chosen pages and keeps form fields', async ({
+test('@source touches only the chosen pages and keeps form fields', async ({
   page,
   serve,
 }) => {
@@ -89,7 +89,7 @@ test('touches only the chosen pages and keeps form fields', async ({
   );
 });
 
-test('goes over or under what is on the page', async ({ page, serve }) => {
+test('@source goes over or under what is on the page', async ({ page, serve }) => {
   // The mark covers "SECRET keep" on every page.
   await serve({ 'rotated.pdf': await fixtures.rotated() });
   const all = { from: 1, to: 4, widthPt: 440 };
@@ -104,7 +104,7 @@ test('goes over or under what is on the page', async ({ page, serve }) => {
   });
 });
 
-test('previews the same picture it exports', async ({ page, serve }) => {
+test('@source previews the same picture it exports', async ({ page, serve }) => {
   await openInTool(
     page,
     'watermark',

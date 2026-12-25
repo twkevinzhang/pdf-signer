@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 import * as fixtures from '../fixtures/build';
 import { expect, openInTool, pdfFile, test } from './helpers';
 
-test('draws upright at the chosen place on rotated, cropped pages', async ({
+test('@source draws upright at the chosen place on rotated, cropped pages', async ({
   page,
   serve,
 }) => {
@@ -66,7 +66,7 @@ test('draws upright at the chosen place on rotated, cropped pages', async ({
   for (const error of boxes) expect(error).toBeLessThanOrEqual(1.01);
 });
 
-test('turns a sideways phone photo upright and shrinks it', async ({ page }) => {
+test('@source turns a sideways phone photo upright and shrinks it', async ({ page }) => {
   await page.goto('./');
   const size = await page.evaluate(async () => {
     const { normalizeImage } = await import('/pdf-signer/src/core/image.ts');
@@ -224,9 +224,9 @@ test('exports the signature where the preview shows it', async ({ page }) => {
   ink.forEach((value, i) => expect(Math.abs(value - share[i])).toBeLessThan(0.01));
 });
 
-test('accepts a finger drawn signature', async ({ browser }) => {
+test('accepts a finger drawn signature', async ({ browser, baseURL }) => {
   const context = await browser.newContext({
-    baseURL: 'http://localhost:4173/pdf-signer/',
+    baseURL,
     hasTouch: true,
     isMobile: true,
     viewport: { width: 375, height: 720 },

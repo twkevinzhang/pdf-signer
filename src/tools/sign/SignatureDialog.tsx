@@ -2,7 +2,13 @@ import '@fontsource/caveat/latin-700.css';
 import '@fontsource/dancing-script/latin-700.css';
 import '@fontsource/great-vibes/latin-400.css';
 import { Eraser, ImageUp } from 'lucide-react';
-import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type PointerEvent,
+} from 'react';
 import styled from 'styled-components';
 import {
   canvasToPng,
@@ -230,7 +236,8 @@ export function SignatureDialog({
   const [upload, setUpload] = useState<PngImage | null>(null);
   const [failed, setFailed] = useState(false);
 
-  useEffect(() => {
+  // Opens before the pad's effect runs, which measures zero while it is hidden.
+  useLayoutEffect(() => {
     if (!dialog.current?.open) dialog.current?.showModal();
   }, []);
 

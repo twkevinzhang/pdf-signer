@@ -97,7 +97,7 @@ test('keeps the files when one more cannot be opened', async ({ page }) => {
   await expect(page.getByTestId('file-card')).toHaveCount(1);
 });
 
-test('shows both values of forms that use the same field name', async ({
+test('@source shows both values of forms that use the same field name', async ({
   page,
   serve,
 }) => {

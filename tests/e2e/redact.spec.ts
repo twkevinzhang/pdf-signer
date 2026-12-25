@@ -77,7 +77,7 @@ async function download(page: Page): Promise<Uint8Array> {
   return new Uint8Array(await readFile(await (await waiting).path()));
 }
 
-test('paints over text, pictures and blank areas', async ({ page, serve }) => {
+test('@source paints over text, pictures and blank areas', async ({ page, serve }) => {
   const original = await contract();
   await open(page, original);
   await expect(finish(page)).toBeDisabled();
@@ -366,7 +366,7 @@ test('shows progress, can be cancelled, and runs once', async ({ page }) => {
 });
 
 test('offers a retry when the engine does not load', async ({ page }) => {
-  await page.route(/embedpdf\.wasm$/, (route) => route.abort(), { times: 1 });
+  await page.route(/embedpdf[\w-]*\.wasm$/, (route) => route.abort(), { times: 1 });
   await open(page, await contract());
   const layer = page.getByTestId('mark-layer').first();
   await drag(layer, [
@@ -388,9 +388,9 @@ test('offers a retry when the engine does not load', async ({ page }) => {
   expect(await findLeaks(await contract(), output, ['A123456789'])).toEqual([]);
 });
 
-test('one finger paints and two fingers scroll', async ({ browser }) => {
+test('one finger paints and two fingers scroll', async ({ browser, baseURL }) => {
   const context = await browser.newContext({
-    baseURL: 'http://localhost:4173/pdf-signer/',
+    baseURL,
     hasTouch: true,
     isMobile: true,
     viewport: { width: 375, height: 720 },
@@ -429,7 +429,7 @@ for (const [step, bytes] of [
   ['redact', () => fixtures.plain(1)],
   ['flatten', () => fixtures.form()],
 ] as const)
-  test(`cancels at once while the engine is busy with ${step}`, async ({
+  test(`@source cancels at once while the engine is busy with ${step}`, async ({
     page,
   }) => {
     await page.route(/engine\/pdfium\.ts$/, (route) =>
