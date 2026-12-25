@@ -1,10 +1,12 @@
-import styled from 'styled-components';
+import styled, { createGlobalStyle, css, keyframes } from 'styled-components';
 
 export const Theme = {
   colors: {
     background: '#F5F5F7',
     surface: '#FFFFFF',
     primary: '#0071E3',
+    text: '#1D1D1F',
+    muted: '#6E6E73',
     secondary: '#86868B',
     border: '#D2D2D7',
     danger: '#FF3B30',
@@ -84,5 +86,103 @@ export const UIButton = styled.button<{ $primary?: boolean }>`
   &:disabled {
     cursor: not-allowed;
     opacity: 0.45;
+  }
+`;
+
+export const GlobalStyle = createGlobalStyle`
+  body {
+    margin: 0;
+    background: ${Theme.colors.background};
+    color: ${Theme.colors.text};
+    font-family: -apple-system, BlinkMacSystemFont, 'PingFang TC',
+      'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif;
+  }
+
+  :focus-visible {
+    outline: 3px solid rgba(0, 113, 227, 0.45);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      transition: none !important;
+    }
+  }
+`;
+
+const spin = keyframes`
+  to { transform: rotate(360deg); }
+`;
+
+export const spinning = css`
+  animation: ${spin} 1s linear infinite;
+`;
+
+export const Screen = styled.div`
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+`;
+
+export const Button = styled.button.attrs({ type: 'button' })<{
+  $primary?: boolean;
+}>`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid
+    ${(props) => (props.$primary ? 'transparent' : Theme.colors.border)};
+  border-radius: ${Theme.radius.medium};
+  background: ${(props) =>
+    props.$primary ? Theme.colors.primary : Theme.colors.surface};
+  color: ${(props) => (props.$primary ? '#fff' : Theme.colors.text)};
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    filter: brightness(0.96);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+
+  &[aria-pressed='true'],
+  &[aria-checked='true'] {
+    border-color: ${Theme.colors.primary};
+    color: ${Theme.colors.primary};
+  }
+`;
+
+export const Input = styled.input`
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 0 12px;
+  border: 1px solid ${Theme.colors.border};
+  border-radius: ${Theme.radius.medium};
+  background: ${Theme.colors.surface};
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+`;
+
+export const Alert = styled.div`
+  padding: 12px 16px;
+  border-radius: ${Theme.radius.medium};
+  background: #fff1f0;
+  color: #9e1c16;
+  font-size: 15px;
+  font-weight: 600;
+
+  &[role='status'] {
+    background: #fff6e0;
+    color: #6f4a00;
   }
 `;
