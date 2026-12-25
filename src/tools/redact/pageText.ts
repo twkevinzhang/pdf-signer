@@ -7,6 +7,8 @@ export interface PageChar {
   rect: PdfRectangle;
   /** Characters on the same visual line share a number. */
   line: number;
+  /** Unit vector in which the text runs. Left to right when absent. */
+  direction?: { x: number; y: number };
 }
 
 const ASCENT = 0.88;
@@ -93,6 +95,7 @@ export async function getPageChars(page: PDFPageProxy): Promise<PageChar[]> {
       chars.push({
         char,
         line,
+        direction: style.vertical ? { x: along.y, y: -along.x } : along,
         rect: {
           x: left,
           y: bottom,

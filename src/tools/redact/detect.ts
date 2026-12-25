@@ -147,10 +147,7 @@ const GAP = `(?: ?${DASH}? ?)`;
 
 const PATTERNS: [MatchKind, RegExp, ((text: string) => boolean)?][] = [
   ['email', /[a-z0-9._%+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+/g],
-  [
-    'id',
-    /(?<![a-z0-9])[a-z] ?[1289a-d](?: ?\d){8}(?![a-z0-9])/g,
-  ],
+  ['id', /(?<![a-z0-9])[a-z] ?[1289a-d](?: ?\d){8}(?![a-z0-9])/g],
   [
     'phone',
     new RegExp(

@@ -17,10 +17,17 @@ export interface PdfiumEngine {
     bytes: Uint8Array,
     regions: Regions
   ): Promise<{ bytes: Uint8Array; failedPages: number[] }>;
-  readChars(
+  readChars(bytes: Uint8Array, page: number): Promise<EngineChar[]>;
+  /** Reads several pages while opening the file only once. */
+  readPages(
     bytes: Uint8Array,
-    page: number
-  ): Promise<{ char: string; rect: PdfRectangle }[]>;
+    pages: number[]
+  ): Promise<Map<number, EngineChar[]>>;
+}
+
+export interface EngineChar {
+  char: string;
+  rect: PdfRectangle;
 }
 
 export class EngineLoadError extends Error {
@@ -31,6 +38,7 @@ export class EngineLoadError extends Error {
 }
 
 type Library = typeof import('@embedpdf/engine');
+type OpenDocument = Awaited<ReturnType<LocalEngine['open']>>;
 
 const BLANK_PDF = `%PDF-1.4
 1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj
@@ -41,10 +49,7 @@ trailer<</Root 1 0 R>>`;
 async function withDocument<T>(
   engine: LocalEngine,
   bytes: Uint8Array,
-  work: (
-    doc: Awaited<ReturnType<LocalEngine['open']>>,
-    pages: PageLayout[]
-  ) => Promise<T>
+  work: (doc: OpenDocument, pages: PageLayout[]) => Promise<T>
 ): Promise<T> {
   // The worker takes ownership of the buffer it is given.
   const doc = await engine.open({ kind: 'bytes', bytes: bytes.slice() });
@@ -71,6 +76,30 @@ function textOffset(
   return character + shift;
 }
 
+/**
+ * Drops comments and attachments without a picture of their own. The engine
+ * would draw an icon for them that the page never showed.
+ */
+async function withoutIcons(bytes: Uint8Array): Promise<Uint8Array> {
+  const doc = await PDFDocument.load(bytes, { updateMetadata: false });
+  const icons = [PDFName.of('Text'), PDFName.of('FileAttachment')];
+  let changed = false;
+  for (const page of doc.getPages()) {
+    const annots = page.node.Annots();
+    for (let i = (annots?.size() ?? 0) - 1; i >= 0; i -= 1) {
+      const annot = annots!.lookupMaybe(i, PDFDict);
+      if (
+        !icons.includes(annot?.get(PDFName.of('Subtype')) as PDFName) ||
+        annot!.has(PDFName.of('AP'))
+      )
+        continue;
+      annots!.remove(i);
+      changed = true;
+    }
+  }
+  return changed ? doc.save({ updateFieldAppearances: false }) : bytes;
+}
+
 /** Drops the emptied form so that no viewer offers it for editing. */
 async function removeForm(bytes: Uint8Array): Promise<Uint8Array> {
   const doc = await PDFDocument.load(bytes, { updateMetadata: false });
@@ -87,10 +116,51 @@ async function removeForm(bytes: Uint8Array): Promise<Uint8Array> {
   return doc.save({ updateFieldAppearances: false });
 }
 
+async function readPage(
+  doc: OpenDocument,
+  page: PageLayout,
+  library: Library
+): Promise<EngineChar[]> {
+  const { text } = doc.page(page.ref);
+  const [snapshot, layout] = await Promise.all([text.get(), text.layout()]);
+  const chars: EngineChar[] = [];
+  for (let index = 0; index < snapshot.charCount; index += 1) {
+    const char = snapshot.text.slice(
+      textOffset(snapshot, index),
+      textOffset(snapshot, index + 1)
+    );
+    const quad = layout.charQuad(index);
+    if (!char || !quad) continue;
+    const corners = Object.values(library.pdfQuadOf(quad, page.pdfCropBox));
+    const xs = corners.map((point) => point.x);
+    const ys = corners.map((point) => point.y);
+    const x = Math.min(...xs);
+    const y = Math.min(...ys);
+    chars.push({
+      char,
+      rect: {
+        x,
+        y,
+        width: Math.max(...xs) - x,
+        height: Math.max(...ys) - y,
+      },
+    });
+  }
+  return chars;
+}
+
 function createApi(engine: LocalEngine, library: Library): PdfiumEngine {
+  const readPages: PdfiumEngine['readPages'] = (bytes, wanted) =>
+    withDocument(engine, bytes, async (doc, pages) => {
+      const result = new Map<number, EngineChar[]>();
+      for (const number of wanted)
+        result.set(number, await readPage(doc, pages[number - 1], library));
+      return result;
+    });
+
   return {
-    flatten: (bytes) =>
-      withDocument(engine, bytes, async (doc, pages) => {
+    flatten: async (bytes) =>
+      withDocument(engine, await withoutIcons(bytes), async (doc, pages) => {
         await doc.pages.flatten(pages.map((page) => page.ref));
         return removeForm(await doc.download({ mode: 'rewrite' }));
       }),
@@ -122,41 +192,9 @@ function createApi(engine: LocalEngine, library: Library): PdfiumEngine {
         return { bytes: await doc.download({ mode: 'rewrite' }), failedPages };
       }),
 
-    readChars: (bytes, pageNumber) =>
-      withDocument(engine, bytes, async (doc, pages) => {
-        const page = pages[pageNumber - 1];
-        const { text } = doc.page(page.ref);
-        const [snapshot, layout] = await Promise.all([
-          text.get(),
-          text.layout(),
-        ]);
-        const chars: { char: string; rect: PdfRectangle }[] = [];
-        for (let index = 0; index < snapshot.charCount; index += 1) {
-          const char = snapshot.text.slice(
-            textOffset(snapshot, index),
-            textOffset(snapshot, index + 1)
-          );
-          const quad = layout.charQuad(index);
-          if (!char || !quad) continue;
-          const corners = Object.values(
-            library.pdfQuadOf(quad, page.pdfCropBox)
-          );
-          const xs = corners.map((point) => point.x);
-          const ys = corners.map((point) => point.y);
-          const x = Math.min(...xs);
-          const y = Math.min(...ys);
-          chars.push({
-            char,
-            rect: {
-              x,
-              y,
-              width: Math.max(...xs) - x,
-              height: Math.max(...ys) - y,
-            },
-          });
-        }
-        return chars;
-      }),
+    readPages,
+    readChars: async (bytes, page) =>
+      (await readPages(bytes, [page])).get(page) ?? [],
   };
 }
 
