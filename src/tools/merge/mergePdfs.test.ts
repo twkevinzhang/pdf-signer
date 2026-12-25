@@ -6,6 +6,7 @@ import {
   PDFString,
 } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
+import { sharedPictures } from '../../../tests/fixtures/build';
 import { splitPdf } from '../split/splitPdf';
 import { mergePdfs } from './mergePdfs';
 
@@ -90,4 +91,19 @@ describe('splitPdf', () => {
     expect(annots.size()).toBe(1);
     expect(annots.lookup(0)!.toString()).toContain('URI');
   });
+});
+
+it('leaves out pictures that only other pages show', async () => {
+  const pictures = async (bytes: Uint8Array) =>
+    (await PDFDocument.load(bytes)).context
+      .enumerateIndirectObjects()
+      .filter(
+        ([, object]) =>
+          object instanceof PDFRawStream &&
+          object.dict.toString().includes('/Image')
+      ).length;
+  const source = await sharedPictures();
+  const parts = await splitPdf(source, [[1], [2], [1, 2]]);
+  expect(await Promise.all(parts.map(pictures))).toEqual([1, 1, 2]);
+  expect(await pictures(await mergePdfs([source]))).toBe(2);
 });
