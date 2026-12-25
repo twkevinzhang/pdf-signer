@@ -186,3 +186,68 @@ export const Alert = styled.div`
     color: #6f4a00;
   }
 `;
+
+export const IconButton = styled.button.attrs({ type: 'button' })`
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: ${Theme.radius.small};
+  background: none;
+  color: inherit;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: ${Theme.colors.background};
+  }
+
+  &:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+
+  &[aria-pressed='true'] {
+    background: rgba(0, 113, 227, 0.12);
+    color: ${Theme.colors.primary};
+  }
+`;
+
+export const Select = styled.select`
+  min-height: 44px;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 0 12px;
+  border: 1px solid ${Theme.colors.border};
+  border-radius: ${Theme.radius.medium};
+  background: ${Theme.colors.surface};
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+`;
+
+export const Field = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  > label,
+  > h2 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 650;
+  }
+`;
+
+export const Row = styled.div`
+  display: flex;
+  gap: 8px;
+
+  > input,
+  > select {
+    flex: 1;
+    min-width: 0;
+  }
+`;

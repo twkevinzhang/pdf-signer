@@ -1,4 +1,4 @@
-import { Suspense, type ComponentType } from 'react';
+import { lazy, Suspense, type ComponentType } from 'react';
 import type { ToolId } from './core/fileName';
 import { SessionProvider, useSession } from './core/session';
 import { GlobalStyle, Screen } from './styles/DesignSystem';
@@ -9,7 +9,9 @@ import { PlaceholderTool } from './ui/PlaceholderTool';
 import { ResultScreen } from './ui/ResultScreen';
 import { toolName } from './ui/tools';
 
-const PAGES: Partial<Record<ToolId, ComponentType>> = {};
+const PAGES: Partial<Record<ToolId, ComponentType>> = {
+  sign: lazy(() => import('./tools/sign/SignTool')),
+};
 
 function CurrentScreen() {
   const { route, files, result } = useSession();
