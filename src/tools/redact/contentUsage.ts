@@ -5,7 +5,7 @@ import {
   type PDFObject,
   type PDFPage,
 } from 'pdf-lib';
-import { pageContents, streamText } from './rebuild';
+import { pageContents, streamText } from '../../core/pageContent';
 
 type Token =
   | { type: 'string'; value: number[] }

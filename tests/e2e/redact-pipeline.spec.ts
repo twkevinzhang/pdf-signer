@@ -277,3 +277,28 @@ test('can be declined or cancelled', async ({ page, serve }) => {
   const [done, total] = complete.progress!.at(-1)!;
   expect(done).toBe(total);
 });
+
+for (const kind of [
+  'formMask',
+  'pathMask',
+  'clip',
+  'textClip',
+  'tiling',
+] as const)
+  test(`leaves no shape behind when paint is shaped by ${kind}`, async ({
+    page,
+    serve,
+  }) => {
+    const original = await fixtures.shapedPaint(kind);
+    await serve({ 'a.pdf': original });
+    const report = await redact(page, {
+      file: 'a.pdf',
+      boxes: [
+        { page: 1, rect: { x: 0.12, y: 0.14, width: 0.3, height: 0.13 } },
+      ],
+    });
+    const secret =
+      kind === 'pathMask' || kind === 'clip' ? '141.913' : 'SECRET99';
+    expect(await findLeaks(original, report.bytes, [secret])).toEqual([]);
+    expect(report.asked).toEqual([[1]]);
+  });

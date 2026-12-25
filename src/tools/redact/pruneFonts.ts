@@ -13,7 +13,7 @@ import {
 import { pruneCff } from './cff';
 import { collectFontUse, isComposite, type FontUse } from './contentUsage';
 import { normalizeText } from '../../core/normalizeText';
-import { streamText } from './rebuild';
+import { streamText } from '../../core/pageContent';
 import { pruneTrueType } from './trueType';
 
 const name = (key: string) => PDFName.of(key);

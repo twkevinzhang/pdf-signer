@@ -1,4 +1,5 @@
 import { PDFDocument, PDFDict, PDFName, type PDFRef } from 'pdf-lib';
+import { abortable } from '../../core/abortable';
 import { differs } from '../../core/compareCanvas';
 import { visibleGeometry } from '../../core/pageGeometry';
 import { usesLayers } from '../../core/pageLayers';
@@ -16,7 +17,8 @@ import { normalizeText } from '../../core/normalizeText';
 import { drawMosaic, paintMosaic } from './mosaic';
 import { getPageChars, type PageChar } from './pageText';
 import { pruneFonts } from './pruneFonts';
-import { stripPage, usesContentMask } from './rebuild';
+import { stripPage } from './rebuild';
+import { usesShapedPaint } from './shapedPaint';
 import { hasTextIn, isFlat, textMatches } from './verify';
 
 export interface Mark {
@@ -235,10 +237,10 @@ export async function redactPdf(
     };
 
     signal?.throwIfAborted();
-    const engine = await getEngine();
+    const engine = await abortable(getEngine(), signal);
     const original = await open(bytes);
     const flat = needsFlattening(loaded)
-      ? await flattenChecked(bytes)
+      ? await flattenChecked(bytes, signal)
       : { bytes, badPages: [] };
     step();
 
@@ -252,7 +254,7 @@ export async function redactPdf(
       if (isWhole(page)) continue;
       const node = flatDoc.getPage(page - 1);
       const pageMarks = byPage.get(page);
-      if (usesLayers(node) || (pageMarks && usesContentMask(node)))
+      if (usesLayers(node) || (pageMarks && usesShapedPaint(node)))
         raster.add(page);
       if (!pageMarks) continue;
       const from = flat.badPages.includes(page) ? original : source;
@@ -265,7 +267,7 @@ export async function redactPdf(
     for (const { page, areas } of plans.values())
       if (!raster.has(page)) regions[page] = areas;
     const cut = Object.keys(regions).length
-      ? await engine.redact(flat.bytes, regions)
+      ? await abortable(engine.redact(flat.bytes, regions), signal)
       : { bytes: flat.bytes, failedPages: [] };
     cut.failedPages.forEach((page) => raster.add(page));
     step();
@@ -304,7 +306,10 @@ export async function redactPdf(
     const checkedBytes = await clean.save({ updateFieldAppearances: false });
     const checked = await open(checkedBytes);
     const toCheck = [...plans.keys()].filter((page) => !raster.has(page));
-    const engineChars = await engine.readPages(checkedBytes, toCheck);
+    const engineChars = await abortable(
+      engine.readPages(checkedBytes, toCheck),
+      signal
+    );
     for (let page = 1; page <= pageCount; page += 1) {
       signal?.throwIfAborted();
       if (!raster.has(page) && !isWhole(page)) {
@@ -427,8 +432,11 @@ async function verifyResult(
 
   const doc = await openPdfjs(bytes);
   try {
-    const engine = await getEngine();
-    const engineChars = await engine.readPages(bytes, [...plans.keys()]);
+    const engine = await abortable(getEngine(), signal);
+    const engineChars = await abortable(
+      engine.readPages(bytes, [...plans.keys()]),
+      signal
+    );
     for (const [number, plan] of plans) {
       signal?.throwIfAborted();
       const areas = plan.areas.map((area) =>

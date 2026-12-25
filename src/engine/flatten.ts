@@ -1,4 +1,5 @@
 import type { PDFDocument } from 'pdf-lib';
+import { abortable } from '../core/abortable';
 import { differs } from '../core/compareCanvas';
 import { openPdfjs, renderPage, type PDFDocumentProxy } from '../core/pdfjs';
 import { getEngine } from './pdfium';
@@ -11,15 +12,17 @@ const RASTER_DPI = 200;
  * that no longer look the same and must be taken from the original instead.
  */
 export async function flattenChecked(
-  bytes: Uint8Array
+  bytes: Uint8Array,
+  signal?: AbortSignal
 ): Promise<{ bytes: Uint8Array; badPages: number[] }> {
-  const engine = await getEngine();
+  const engine = await abortable(getEngine(), signal);
   const before = await openPdfjs(bytes);
   try {
     let flat: Uint8Array;
     try {
-      flat = await engine.flatten(bytes);
+      flat = await abortable(engine.flatten(bytes), signal);
     } catch {
+      signal?.throwIfAborted();
       const all = Array.from({ length: before.numPages }, (_, i) => i + 1);
       return { bytes, badPages: all };
     }
@@ -28,8 +31,8 @@ export async function flattenChecked(
       const badPages: number[] = [];
       for (let page = 1; page <= before.numPages; page += 1) {
         const [a, b] = [
-          await renderPage(before, page, { dpi: CHECK_DPI }),
-          await renderPage(after, page, { dpi: CHECK_DPI }),
+          await renderPage(before, page, { dpi: CHECK_DPI }, signal),
+          await renderPage(after, page, { dpi: CHECK_DPI }, signal),
         ];
         if (differs(a, b)) badPages.push(page);
       }
@@ -59,5 +62,7 @@ export async function rasterizePage(
   const { width, height } = (await source.getPage(page)).getViewport({
     scale: 1,
   });
-  target.addPage([width, height]).drawImage(image, { x: 0, y: 0, width, height });
+  target
+    .addPage([width, height])
+    .drawImage(image, { x: 0, y: 0, width, height });
 }

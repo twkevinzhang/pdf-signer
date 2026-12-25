@@ -424,3 +424,35 @@ test('one finger paints and two fingers scroll', async ({ browser }) => {
   await expect(marks(page)).toHaveCount(1);
   await context.close();
 });
+
+for (const [step, bytes] of [
+  ['redact', () => fixtures.plain(1)],
+  ['flatten', () => fixtures.form()],
+] as const)
+  test(`cancels at once while the engine is busy with ${step}`, async ({
+    page,
+  }) => {
+    await page.route(/engine\/pdfium\.ts$/, (route) =>
+      route.fulfill({
+        contentType: 'text/javascript',
+        body: `import * as real from '/pdf-signer/src/engine/pdfium.ts?real';
+          export * from '/pdf-signer/src/engine/pdfium.ts?real';
+          export const getEngine = async () => ({
+            ...(await real.getEngine()),
+            ${step}: () => { window.stuck = true; return new Promise(() => {}); },
+          });`,
+      })
+    );
+    await open(page, await bytes());
+    const layer = page.getByTestId('mark-layer').first();
+    await drag(layer, [
+      [0.1, 0.09],
+      [0.3, 0.09],
+    ]);
+    await finish(page).click();
+    await page.waitForFunction(() => 'stuck' in window);
+    await page.getByRole('button', { name: '取消' }).click();
+    await expect(finish(page)).toBeEnabled();
+    await expect(marks(page)).toHaveCount(1);
+    await expect(page.getByRole('alert')).toHaveCount(0);
+  });

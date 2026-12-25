@@ -278,3 +278,74 @@ export async function sharedPictures(): Promise<Uint8Array> {
   }
   return doc.save();
 }
+
+/**
+ * Pages whose shape comes from something other than what is painted: the
+ * painted area is far larger than the shape, so erasing part of the paint
+ * leaves the shape itself in the file.
+ */
+export async function shapedPaint(
+  kind: 'formMask' | 'pathMask' | 'clip' | 'textClip' | 'tiling'
+): Promise<Uint8Array> {
+  const doc = await PDFDocument.create();
+  const page = doc.addPage([595, 842]);
+  const { context } = doc;
+  const font = context.register(
+    context.obj({ Type: 'Font', Subtype: 'Type1', BaseFont: 'Helvetica' })
+  );
+  const text = 'BT /F1 24 Tf 90 650 Td (SECRET99) Tj ET';
+  const outline =
+    '101.237 700 m 141.913 700 l 118.571 640 l 108 640 l 128 690 l 101.237 690 l h';
+  const area = '0 g 60 500 400 300 re f';
+  const stream = (body: string, dict: Record<string, unknown>) =>
+    context.register(context.flateStream(body, dict as never));
+  const form = (body: string, resources: object) =>
+    stream(body, {
+      Type: 'XObject',
+      Subtype: 'Form',
+      BBox: [0, 0, 595, 842],
+      Group: { S: 'Transparency', CS: 'DeviceGray' },
+      Resources: resources,
+    });
+  const masked = (group: unknown) => ({
+    G1: { Type: 'ExtGState', SMask: { S: 'Luminosity', G: group } },
+  });
+  let body = '';
+  let resources: object = {};
+  if (kind === 'formMask') {
+    const group = form(`1 g ${text}`, { Font: { F1: font } });
+    const outer = form(`/G1 gs ${area}`, { ExtGState: masked(group) });
+    resources = { XObject: { X1: outer } };
+    body = '/X1 Do';
+  } else if (kind === 'pathMask') {
+    resources = { ExtGState: masked(form(`1 g ${outline} f`, {})) };
+    body = `/G1 gs ${area}`;
+  } else if (kind === 'clip') {
+    body = `q ${outline} W n ${area} Q`;
+  } else if (kind === 'textClip') {
+    resources = { Font: { F1: font } };
+    body = `q BT 7 Tr /F1 24 Tf 90 650 Td (SECRET99) Tj ET ${area} Q`;
+  } else {
+    resources = {
+      Pattern: {
+        P1: stream(`0 g ${text}`, {
+          Type: 'Pattern',
+          PatternType: 1,
+          PaintType: 1,
+          TilingType: 1,
+          BBox: [0, 0, 595, 842],
+          XStep: 595,
+          YStep: 842,
+          Resources: { Font: { F1: font } },
+        }),
+      },
+    };
+    body = '/Pattern cs /P1 scn 60 500 400 300 re f';
+  }
+  page.node.set(PDFName.of('Resources'), context.obj(resources as never));
+  page.node.set(
+    PDFName.of('Contents'),
+    context.register(context.flateStream(body))
+  );
+  return doc.save();
+}
