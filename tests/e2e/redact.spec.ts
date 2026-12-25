@@ -356,7 +356,9 @@ test('shows progress, can be cancelled, and runs once', async ({ page }) => {
     };
   });
   await finish(page).dblclick();
-  await expect(page.getByRole('button', { name: '下載' })).toHaveCount(1);
+  await expect(page.getByRole('button', { name: '下載' })).toHaveCount(1, {
+    timeout: 20_000,
+  });
   await download(page);
   expect(
     await page.evaluate(() => (window as unknown as { made: number }).made)

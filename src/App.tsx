@@ -11,6 +11,7 @@ import { toolName } from './ui/tools';
 
 const PAGES: Partial<Record<ToolId, ComponentType>> = {
   sign: lazy(() => import('./tools/sign/SignTool')),
+  watermark: lazy(() => import('./tools/watermark/WatermarkTool')),
   redact: lazy(() => import('./tools/redact/RedactTool')),
 };
 
