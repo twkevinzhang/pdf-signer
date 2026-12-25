@@ -1,4 +1,4 @@
-import{r as c,j as e,d as u,T as l}from"./index-B76YYV3a.js";import{P as m}from"./useDocument-D4CLEvI6.js";const p=u.div`
+import{r as c,j as e,d as u,T as l}from"./index-F43L3Uys.js";import{P as m}from"./useDocument-DqHkCfnx.js";const p=u.div`
   width: min(100%, 860px);
   margin: 0 auto;
   display: flex;
